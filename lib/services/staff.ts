@@ -94,6 +94,14 @@ export interface StaffListItem {
   updatedAt?: string;
 }
 
+export interface StaffLookupItem {
+  id: string;
+  employeeCode: string;
+  name: string;
+  status: "ACTIVE" | "INACTIVE";
+  basicSalary?: number | null;
+}
+
 export interface StaffPagination {
   page: number;
   limit: number;
@@ -162,6 +170,13 @@ export async function getStaff(params: GetStaffParams = {}): Promise<StaffListRe
       pagination: payload.data?.pagination ?? DEFAULT_PAGINATION,
     },
   };
+}
+
+// ── Get Staff Names (Lightweight unpaginated lookup) ──
+export async function getStaffNames(params?: { status?: "ACTIVE" | "INACTIVE" }): Promise<StaffLookupItem[]> {
+  const query = params?.status ? `?status=${encodeURIComponent(params.status)}` : "";
+  const payload = (await apiFetch(`/api/staff/names${query}`)) as ApiSuccess<StaffLookupItem[]>;
+  return payload.data ?? [];
 }
 
 // ── Get Staff By Id ──

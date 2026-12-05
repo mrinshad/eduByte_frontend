@@ -48,10 +48,12 @@ import { cn, formatCurrency } from "@/lib/utils";
 
 import {
     getPaymentMethodAccounts,
-    getStaffNamesAndIds,
     type PaymentMethodAccount,
-    type StaffName,
 } from "@/lib/services/expense";
+import {
+    getStaffNames,
+    type StaffLookupItem,
+} from "@/lib/services/staff";
 import {
     createSalarySlip,
     getStaffPendingAdvance,
@@ -98,7 +100,7 @@ export default function CreateSalarySlipPage() {
     const searchParams = useSearchParams();
 
     // ── Dropdown lookups ────────────────────────────────────────────────────
-    const [staffDropdown, setStaffDropdown] = useState<StaffName[]>([]);
+    const [staffDropdown, setStaffDropdown] = useState<StaffLookupItem[]>([]);
     const [accountsDropdown, setAccountsDropdown] = useState<PaymentMethodAccount[]>([]);
     const [loadingLookups, setLoadingLookups] = useState(true);
 
@@ -158,19 +160,18 @@ export default function CreateSalarySlipPage() {
         async function load() {
             try {
                 const [staffRes, accsRes] = await Promise.all([
-                    getStaffNamesAndIds(),
+                    getStaffNames({ status: "ACTIVE" }),
                     getPaymentMethodAccounts(),
                 ]);
                 if (!mounted) return;
-                const activeStaff = staffRes.filter((s) => s.status === "ACTIVE");
-                setStaffDropdown(activeStaff);
+                setStaffDropdown(staffRes);
                 setAccountsDropdown(accsRes);
                 if (accsRes.length > 0) {
                     setSelectedAccountId(toId(accsRes[0].id));
                 }
                 const paramStaffId = searchParams.get("staffId");
                 if (paramStaffId) {
-                    const matched = activeStaff.find((s) => toId(s.id) === paramStaffId);
+                    const matched = staffRes.find((s) => toId(s.id) === paramStaffId);
                     if (matched) {
                         setSelectedStaffId(paramStaffId);
                         if (matched.basicSalary !== undefined && matched.basicSalary !== null && Number(matched.basicSalary) > 0) {

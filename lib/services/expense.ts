@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api";
+import { getStaffNames } from "@/lib/services/staff";
 
 // ---------------------------------------------------------------------
 // Types
@@ -46,9 +47,9 @@ export interface StaffName {
   id: string;
   employeeCode: string;
   name: string;
-  phone: string | null;
-  email: string | null;
-  joiningDate: string | null;
+  phone?: string | null;
+  email?: string | null;
+  joiningDate?: string | null;
   basicSalary?: number | null;
   status: StaffStatus;
 }
@@ -182,11 +183,7 @@ export async function getExpenseAccountsNamesandIds() {
 // ---------------------------------------------------------------------
 
 export async function getStaffNamesAndIds(): Promise<StaffName[]> {
-  const payload = (await apiFetch("/api/staff")) as ApiSuccess<{
-    items: StaffName[];
-    pagination: { page: number; limit: number; total: number; totalPages: number };
-  }>;
-  return payload.data?.items ?? [];
+  return getStaffNames();
 }
 
 // ---------------------------------------------------------------------
